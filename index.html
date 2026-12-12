@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html lang="pl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RailRadar</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+    margin: 0;
+
+    background: #0b111b;
+
+    color: white;
+
+    font-family: Arial, sans-serif;
+
+}
+
+header {
+
+    background: #111b29;
+
+    padding: 18px 24px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    border-bottom: 1px solid #253448;
+
+}
+
+.logo {
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+    color: #43b9ff;
+
+}
+
+nav button {
+
+    background: transparent;
+
+    border: 0;
+
+    color: #aab8ca;
+
+    padding: 12px 18px;
+
+    cursor: pointer;
+
+    font-size: 15px;
+
+}
+
+nav button.active {
+
+    color: #43b9ff;
+
+    border-bottom: 2px solid #43b9ff;
+
+}
+
+main { padding: 20px; }
+
+h2 { font-size: 21px; }
+
+.panel {
+
+    background: #111b29;
+
+    border: 1px solid #26384d;
+
+    border-radius: 12px;
+
+    padding: 18px;
+
+    margin-bottom: 18px;
+
+}
+
+#map {
+
+    height: 65vh;
+
+    min-height: 380px;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+
+}
+
+input {
+
+    background: #0b1420;
+
+    border: 1px solid #34465c;
+
+    padding: 13px;
+
+    border-radius: 7px;
+
+    color: white;
+
+    width: 100%;
+
+    margin: 7px 0;
+
+}
+
+.action {
+
+    background: #168de0;
+
+    color: white;
+
+    border: 0;
+
+    padding: 13px 22px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    margin-top: 8px;
+
+}
+
+.status {
+
+    color: #42d99b;
+
+    font-weight: bold;
+
+}
+
+#searchSection { display: none; }
+
+footer {
+
+    color: #72849a;
+
+    text-align: center;
+
+    padding: 20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">🚆 RailRadar</div>
+
+    <nav>
+
+        <button id="mapTab" class="active" onclick="showPage('map')">MAPA</button>
+
+        <button id="searchTab" onclick="showPage('search')">WYSZUKIWARKA</button>
+
+    </nav>
+
+</header>
+
+<main>
+
+<section id="mapSection">
+
+    <div class="panel">
+
+        <h2>Mapa ruchu kolejowego</h2>
+
+        <span class="status">● SYSTEM MAPY</span>
+
+        <p>Polska i Czechy – mapa linii kolejowych.</p>
+
+    </div>
+
+    <div id="map"></div>
+
+    <div class="panel">
+
+        <h2>Informacje o ruchu</h2>
+
+        <p>Mapa bazowa nie pokazuje jeszcze rzeczywistych pozycji pociągów.</p>
+
+    </div>
+
+</section>
+
+<section id="searchSection">
+
+    <div class="panel">
+
+        <h2>🔎 Wyszukiwarka połączeń</h2>
+
+        <label>Stacja początkowa</label>
+
+        <input id="from" placeholder="Np. Katowice">
+
+        <label>Stacja końcowa</label>
+
+        <input id="to" placeholder="Np. Wrocław">
+
+        <button class="action" onclick="searchTrain()">SZUKAJ POŁĄCZEŃ</button>
+
+        <div id="results"></div>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>RailRadar © 2026 | Polska • Czechy</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([50.8, 18.5], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+    attribution: '© OpenStreetMap'
+
+}).addTo(map);
+
+// Przybliżony obszar Polski i Czech
+
+L.rectangle([[48.5, 12.0], [55.0, 25.0]], {
+
+    color: '#269be8',
+
+    weight: 2,
+
+    fill: false
+
+}).addTo(map);
+
+function showPage(page) {
+
+    document.getElementById('mapSection').style.display =
+
+        page === 'map' ? 'block' : 'none';
+
+    document.getElementById('searchSection').style.display =
+
+        page === 'search' ? 'block' : 'none';
+
+    document.getElementById('mapTab').classList.toggle('active', page === 'map');
+
+    document.getElementById('searchTab').classList.toggle('active', page === 'search');
+
+    if (page === 'map') {
+
+        setTimeout(() => map.invalidateSize(), 100);
+
+    }
+
+}
+
+function searchTrain() {
+
+    const from = document.getElementById('from').value.trim();
+
+    const to = document.getElementById('to').value.trim();
+
+    if (!from || !to) {
+
+        alert('Wpisz obie stacje!');
+
+        return;
+
+    }
+
+    document.getElementById('results').innerHTML =
+
+        '<p>Wyszukiwanie połączeń wymaga podłączenia rzeczywistego źródła rozkładów jazdy. Dodamy je w kolejnym etapie.</p>';
+
+}
+
+</script>
+
+</body>
+
+</html>
